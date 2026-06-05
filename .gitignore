@@ -1,12 +1,19 @@
+# Node / build artifacts
 node_modules/
 build/
-src/parser.c
-src/grammar.json
-src/node-types.json
-src/tree_sitter/
-bindings/
 package-lock.json
 yarn.lock
+
+# Tree-sitter language bindings (generated bindings/, only committed if you ship them)
+bindings/
+
+# OS / Editor
 .DS_Store
 .vscode/
 .idea/
+
+# NOTE: src/parser.c, src/grammar.json, src/node-types.json, src/tree_sitter/
+# are *intentionally tracked* — Zed builds the grammar without running
+# `tree-sitter generate`, so these generated files must live in git.
+# The same is true of every published tree-sitter grammar (see
+# tree-sitter-grammars/tree-sitter-vue, tree-sitter-grammars/tree-sitter-svelte).
