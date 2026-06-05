@@ -9,8 +9,15 @@
 // huge ambiguity costs.
 
 #include "tree_sitter/parser.h"
-#include <ctype.h>
-#include <string.h>
+
+// Tree-sitter grammars are compiled to wasm with wasi-sdk. The host
+// (Zed) does not provide a libc — pulling in <ctype.h> leaves an
+// unresolved `tolower` import and the module fails to instantiate
+// ("invalid import 'tolower'"). We only need ASCII case-fold for the
+// short tag names "script" / "style", so a one-line helper is enough.
+static inline char ascii_tolower(int c) {
+    return (c >= 'A' && c <= 'Z') ? (char)(c + 32) : (char)c;
+}
 
 // MUST match the order of `externals` in grammar.js.
 enum TokenType {
@@ -82,7 +89,7 @@ static bool scan_raw_until_close(TSLexer *lexer, const char *tag, unsigned tag_l
             while (i < tag_len) {
                 int c = lexer->lookahead;
                 if (c < 0) break;
-                char lc = (char)tolower(c);
+                char lc = ascii_tolower(c);
                 if (lc != tag[i]) break;
                 lexer->advance(lexer, false);
                 i++;
